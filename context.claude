@@ -1,0 +1,102 @@
+# CONTEXT.CLAUDE - ai-journey
+
+> Fichier de contexte du projet : à lire avant chaque tâche.
+> Mis à jour à chaque tâche validée, en ajoutant seulement ce qui a été ajouté ou modifié.
+
+> Compte rendu complet de la discussion de départ (notions, certifs, projets, décisions) : docs/00-cadrage.md
+
+## 1. Objectif
+Monter en compétences en IA appliquée (LLM, RAG, agents, n8n) pour viser des postes d'AI / LLM Engineer.
+Livrables : 3 projets portfolio de bout en bout + certificats gratuits (n8n Academy, Hugging Face Agents)
++ 1 certification cloud payante (AI-103 recommandée, choix final au Module 5).
+Le portfolio (repos propres, démos qui tournent, savoir expliquer ses choix) compte plus que les certifs ;
+la certif sert surtout à passer le filtre des CV.
+
+## 1bis. Profil et méthode
+- Niveau intermédiaire partout (Python, JavaScript, API REST, JSON).
+- Temps : tout le nécessaire, pas d'échéance, mais il ne faut pas que ça traîne.
+- Méthode pour chaque concept : Claude explique -> on code -> Claude pose 2-3 questions type entretien.
+- Chaque projet : specs -> code expliqué -> tests -> déploiement -> README portfolio, avec son propre context.claude.
+
+## 2. Contraintes
+- Machine : Windows, Intel i5, 8 Go de RAM -> pas de Docker, pas de modèles en local.
+- Budget : 100 % gratuit tant que possible (offres gratuites Gemini et Groq).
+- Données : jamais de données personnelles ou confidentielles envoyées aux API gratuites
+  (l'offre gratuite Gemini peut servir à Google ; limite de 5 à 15 requêtes/min selon le modèle).
+  Tontuma Bot : uniquement des documents administratifs publics.
+- Exécution (règle de l'utilisateur, 2026-12-08) :
+  - Claude ne lance lui-même que des commandes de test ou de vérification (lire, chercher, vérifier un état).
+  - Toute commande liée à l'apprentissage, aux exercices ou aux projets (installer, créer, lancer, git commit/push…),
+    Claude la donne en expliquant à quoi elle sert, et l'utilisateur l'exécute lui-même dans le terminal de VS Code.
+  - Le projet est ouvert dans VS Code : on y code ensemble, Claude peut créer et modifier les fichiers directement.
+
+## 3. Environnement (vérifié le 2026-12-08)
+| Outil    | Version                         |
+|----------|---------------------------------|
+| Python   | 3.12.2 (venv : .venv)           |
+| Node.js  | 22.20.0                         |
+| npm      | 10.9.3                          |
+| Git      | 2.45.2                          |
+| VS Code  | 1.111 + extensions Python, Jupyter |
+Chemin du projet : C:\xampp\htdocs\MesProjets\ai-journey (dossier où l'utilisateur range tous ses projets).
+Repo GitHub : https://github.com/LamineOzilJr/ai-journey-skills
+Le lanceur `py` n'est pas installé : utiliser `python`.
+
+## 4. Architecture du repo
+```
+ai-journey/
+├── context.claude     # ce fichier
+├── README.md          # présentation du projet (portfolio)
+├── .gitignore
+├── .env.example       # modèle des variables, sans valeurs (versionné)
+├── .env               # vraies clés API (ignoré par Git)
+├── requirements.txt   # dépendances Python, ajoutées module par module
+├── docs/              # comptes rendus de discussion (00-cadrage.md, ...)
+├── 01-llm-basics/    # Module 1 : appels API, prompts, JSON structuré
+├── 02-n8n/            # Module 2 : workflows n8n exportés (.json) + Projet 1
+├── 03-rag/            # Module 3 : RAG from scratch -> ChromaDB -> API (Projet 2 : Tontuma Bot)
+└── 04-agents/         # Module 4 : tool calling, MCP, agent (Projet 3)
+```
+
+## 5. Conventions de code
+- Code propre et lisible, niveau ingénieur junior : chaque ligne doit pouvoir s'expliquer en entretien.
+- On code un concept à la main une fois avant d'utiliser un framework.
+- Secrets uniquement dans .env, chargés avec python-dotenv. Jamais de clé en dur dans le code.
+- Un seul client LLM (llm_client.py) qui cache le fournisseur : changer de fournisseur = 1 ligne.
+- Fonctions courtes, noms explicites, type hints, docstrings.
+- Gérer les erreurs d'API (429 = quota dépassé -> attendre puis réessayer).
+- Chaque module a son README : ce qu'on a appris + comment le lancer.
+
+## 6. Stack
+- LLM : Gemini (Google AI Studio, gratuit) ; secours : Groq (gratuit).
+- Validation : Pydantic. Configuration : python-dotenv.
+- RAG : numpy (from scratch), puis ChromaDB (local, léger).
+- API : FastAPI (Module 3).
+- Automatisation : n8n lancé avec `npx n8n` (sans Docker) -> http://localhost:5678
+
+## 7. Feuille de route (~12 semaines à 25-30 h/semaine)
+| Quand          | Module                              | Livrables                                                        | Statut   |
+|----------------|-------------------------------------|------------------------------------------------------------------|----------|
+| Jours 1-2      | 0. Setup                            | Environnement prêt, repo GitHub, context.claude                  | en cours |
+| Semaine 1      | 1. LLM via API                      | llm_client.py (Gemini/Groq), JSON validé, gestion des 429         | à faire  |
+| Semaines 2-3   | 2. n8n + Projet 1                   | Agent de traitement des demandes + certificats n8n Academy       | à faire  |
+| Semaines 4-6   | 3. RAG + Projet 2 (Tontuma Bot)     | numpy -> ChromaDB -> API FastAPI déployée, avec évaluation        | à faire  |
+| Semaines 7-9   | 4. Agents + MCP + Projet 3          | Agent multi-outils avec serveur MCP + certificat Hugging Face    | à faire  |
+| Semaines 10-12 | 5. Certification                    | Microsoft Learn AI-103 + examens blancs, puis choix de l'examen  | à faire  |
+
+Module 0, reste à faire : recréer et activer le .venv, créer les comptes (Google AI Studio, Groq,
+Hugging Face, n8n Academy), remplir .env, tester `npx n8n`, premier push sur ai-journey-skills.
+
+## 7bis. Certifications (état au 2026-12-08, à revérifier avant inscription)
+- Cible payante : AI-103 (Azure AI App and Agent Developer Associate, remplace l'AI-102 retirée le 30/06/2026).
+  Alternative AWS : AIP-C01 (Generative AI Developer – Professional, exigeante).
+- Bases rapides possibles : AI-901 (Microsoft) ou AIF-C01 (AWS).
+- Pour choisir Azure ou AWS : compter dans ~10 offres AI/LLM Engineer du marché visé lesquelles demandent l'un ou l'autre.
+- Détail de toutes les certifs étudiées : docs/00-cadrage.md, section 5.
+
+## 7ter. Questions ouvertes
+- Que fait SunuOps ? (pour savoir s'il peut servir d'API au Projet 3)
+- Branchement du Projet 1 sur Leave Workflow : à voir au Module 2.
+
+## 8. Journal des tâches validées
+- 2026-12-08 : plan et feuille de route validés par l'utilisateur. Discussion de départ enregistrée dans docs/00-cadrage.md.

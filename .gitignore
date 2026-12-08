@@ -1,0 +1,20 @@
+# Environnement virtuel Python (se recrée avec requirements.txt)
+.venv/
+
+# Secrets : ne JAMAIS commiter les vraies clés API
+.env
+
+# Fichiers générés par Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Données locales (base vectorielle, données n8n)
+chroma_db/
+.n8n/
+
+# Fichiers système
+Thumbs.db
+.DS_Store
