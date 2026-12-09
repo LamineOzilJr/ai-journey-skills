@@ -103,14 +103,14 @@ Fait le 2026-12-08 :
 - [x] Fichiers de base : `.gitignore`, `.env.example`, `requirements.txt`, `README.md`, `context.claude`.
 
 Reste à faire :
-- [ ] Recréer le `.venv` dans `C:\xampp\htdocs\MesProjets\ai-journey`, l'emplacement définitif du projet.
-- [ ] Activer le venv et vérifier que `sys.prefix` pointe vers `ai-journey\.venv`.
+- [x] Recréer le `.venv` dans `C:\xampp\htdocs\MesProjets\ai-journey`, l'emplacement définitif du projet.
+- [x] Activer le venv et vérifier que `sys.prefix` pointe vers `ai-journey\.venv`.
   Si Windows affiche « running scripts is disabled on this system », s'arrêter et en parler avant de changer quoi que ce soit.
-- [ ] Créer les comptes : Google AI Studio (clé Gemini), Groq (clé API), Hugging Face (compte seul ; token au Module 4), n8n Academy.
+- [x] Créer les comptes : Google AI Studio (clé Gemini), Groq (clé API), Hugging Face (compte seul ; token au Module 4), n8n Academy.
   C'est l'utilisateur qui se connecte : Claude ne tape ni mot de passe ni code de vérification.
-- [ ] `copy .env.example .env`, puis coller les clés dans `.env` depuis VS Code. Jamais de clé dans le chat.
-- [ ] Tester n8n : `npx n8n`, puis ouvrir http://localhost:5678.
-- [ ] Premier push sur le repo GitHub : https://github.com/LamineOzilJr/ai-journey-skills
+- [x] `copy .env.example .env`, puis coller les clés dans `.env` depuis VS Code. Jamais de clé dans le chat.
+- [x] Tester n8n : `npx n8n`, puis ouvrir http://localhost:5678.
+- [x] Premier push sur le repo GitHub : https://github.com/LamineOzilJr/ai-journey-skills
 
 ## 9. Questions ouvertes
 
