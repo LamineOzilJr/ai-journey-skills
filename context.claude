@@ -29,6 +29,10 @@ la certif sert surtout à passer le filtre des CV.
   - Toute commande liée à l'apprentissage, aux exercices ou aux projets (installer, créer, lancer, git commit/push…),
     Claude la donne en expliquant à quoi elle sert, et l'utilisateur l'exécute lui-même dans le terminal de VS Code.
   - Le projet est ouvert dans VS Code : on y code ensemble, Claude peut créer et modifier les fichiers directement.
+  - Depuis le 2026-12-09 : l'utilisateur lance ses commandes dans le terminal du panneau de l'app Claude (onglet ouvert
+    par Claude dans le projet), pour que Claude lise les sorties directement au lieu de les recevoir collées.
+  - Depuis le 2026-12-11 : Claude surveille ce terminal de lui-même, sans qu'on le lui demande (il lit la sortie
+    après chaque commande donnée et en début de chaque tour). Avant chaque expérience, l'utilisateur prédit le résultat.
 
 ## 3. Environnement (vérifié le 2026-12-08)
 | Outil    | Version                         |
@@ -78,7 +82,7 @@ ai-journey/
 | Quand          | Module                              | Livrables                                                        | Statut   |
 |----------------|-------------------------------------|------------------------------------------------------------------|----------|
 | Jours 1-2      | 0. Setup                            | Environnement prêt, repo GitHub, context.claude                  | terminé  |
-| Semaine 1      | 1. LLM via API                      | llm_client.py (Gemini/Groq), JSON validé, gestion des 429         | prochain |
+| Semaine 1      | 1. LLM via API                      | llm_client.py (Gemini/Groq), JSON validé, gestion des 429         | en cours |
 | Semaines 2-3   | 2. n8n + Projet 1                   | Agent de traitement des demandes + certificats n8n Academy       | à faire  |
 | Semaines 4-6   | 3. RAG + Projet 2 (Tontuma Bot)     | numpy -> ChromaDB -> API FastAPI déployée, avec évaluation        | à faire  |
 | Semaines 7-9   | 4. Agents + MCP + Projet 3          | Agent multi-outils avec serveur MCP + certificat Hugging Face    | à faire  |
@@ -87,8 +91,15 @@ ai-journey/
 Clés testées le 2026-12-09 (liste des modèles, HTTP 200) : GEMINI_API_KEY et GROQ_API_KEY OK.
 HF_TOKEN vide volontairement (Module 4). n8n stocke ses données dans C:\Users\Lamzo\.n8n (hors repo).
 Modèles disponibles utiles pour le Module 1 (quotas gratuits à vérifier) :
-- Gemini : gemini-flash-latest, gemini-flash-lite-latest, gemini-2.5-flash ; embeddings : gemini-embedding-001, gemini-embedding-2.
+- Gemini (appels testés le 2026-12-09, SDK google-genai 3.8.0) :
+  - OK : gemini-3.5-flash-lite (modèle par défaut du module), gemini-3.5-flash (avec réflexion).
+  - 404 : gemini-2.5-flash (listé mais fermé aux nouveaux comptes), alias gemini-flash-latest / gemini-flash-lite-latest.
+  - 503 passager (forte demande) : gemini-3.8-flash, gemini-3.1-flash-lite.
+  - Un modèle présent dans la liste n'est pas forcément utilisable : tester un vrai appel.
+  - Embeddings : gemini-embedding-001, gemini-embedding-2.
 - Groq : openai/gpt-oss-20b, openai/gpt-oss-120b, qwen/qwen3.8-27b.
+  Appels testés le 2026-12-09 (SDK groq 1.7.0) : gpt-oss-20b OK (avec réflexion), qwen3.8-27b OK (sans).
+  Attention : Groq compte la réflexion DANS completion_tokens, Gemini la compte À PART (thoughts_token_count).
 
 ## 7bis. Certifications (état au 2026-12-08, à revérifier avant inscription)
 - Cible payante : AI-103 (Azure AI App and Agent Developer Associate, remplace l'AI-102 retirée le 30/06/2026).
@@ -106,3 +117,13 @@ Modèles disponibles utiles pour le Module 1 (quotas gratuits à vérifier) :
 - 2026-12-08 : .venv recréé à l'emplacement définitif ; premier commit (4ab5efa) poussé sur main dans ai-journey-skills.
 - 2026-12-09 : comptes créés (Google AI Studio, Groq, Hugging Face, n8n Academy), .env rempli et clés testées,
   n8n lancé avec `npx n8n` (healthz OK). MODULE 0 TERMINÉ.
+- 2026-12-09 : Module 1 démarré (plan en 7 étapes dans 01-llm-basics/README.md). Étape 1 (premier appel Gemini) faite :
+  gemini-2.5-flash refusé (404), modèle par défaut gemini-3.5-flash-lite ; questions d'entretien faites (2 réponses à compléter).
+- 2026-12-09 : étape 2 (même appel avec Groq, format messages) codée par l'utilisateur, relue puis corrigée
+  (prompt système, tokens de réflexion protégés contre None, réponse visible = sortie - réflexion).
+- 2026-12-11 : étape 3 (03_parametres.py, 5 expériences avec Groq gpt-oss-20b) terminée, résultats dans
+  01-llm-basics/README.md : temperature, max tokens (limite 40 -> réponse vide, finish_reason `length`
+  = `MAX_TOKENS` chez Gemini), prompt système, few-shot (refait avec 3 demandes : les exemples pèsent plus que
+  la consigne mais ne garantissent pas le format -> liste fermée validée à l'étape 6), historique.
+  Questions d'entretien faites ; à retravailler : détecter une réponse vide via finish_reason, limite de la
+  fenêtre de contexte et solutions (fenêtre glissante, résumé, RAG). Prochaine étape : 4 (llm_client.py).
