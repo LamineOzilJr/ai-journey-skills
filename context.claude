@@ -1,22 +1,24 @@
 # CONTEXT.CLAUDE - ai-journey
 
 > Fichier de contexte du projet : à lire avant chaque tâche.
-> Mis à jour à chaque tâche validée, en ajoutant seulement ce qui a été ajouté ou modifié.
-
-> Compte rendu complet de la discussion de départ (notions, certifs, projets, décisions) : docs/00-cadrage.md
+> Il ne garde que l'avancement actuel (section 7), remplacé à chaque étape validée.
+> Programme complet de tous les modules et de leurs étapes : README.md.
+> Ce qui a été appris à chaque étape : README de chaque module. Historique : `git log`.
+> Compte rendu de la discussion de départ (notions, certifs, projets, décisions) : docs/00-cadrage.md
 
 ## 1. Objectif
 Monter en compétences en IA appliquée (LLM, RAG, agents, n8n) pour viser des postes d'AI / LLM Engineer.
 Livrables : 3 projets portfolio de bout en bout + certificats gratuits (n8n Academy, Hugging Face Agents)
 + 1 certification cloud payante (AI-103 recommandée, choix final au Module 5).
-Le portfolio (repos propres, démos qui tournent, savoir expliquer ses choix) compte plus que les certifs ;
-la certif sert surtout à passer le filtre des CV.
+Le portfolio (repos propres, démos qui tournent, savoir expliquer ses choix) compte plus que les certifs.
 
 ## 1bis. Profil et méthode
 - Niveau intermédiaire partout (Python, JavaScript, API REST, JSON).
 - Temps : tout le nécessaire, pas d'échéance, mais il ne faut pas que ça traîne.
-- Méthode pour chaque concept : Claude explique -> on code -> Claude pose 2-3 questions type entretien.
-- Chaque projet : specs -> code expliqué -> tests -> déploiement -> README portfolio, avec son propre context.claude.
+- Méthode depuis le 2026-12-11, pour chaque étape : Claude donne l'étape complète (code écrit + explications)
+  -> l'utilisateur lance et teste -> on corrige -> on passe à l'étape suivante.
+  Les résultats et ce qui a été appris vont dans le README du module.
+- Chaque projet : specs -> code -> tests -> déploiement -> README portfolio, avec son propre context.claude.
 
 ## 2. Contraintes
 - Machine : Windows, Intel i5, 8 Go de RAM -> pas de Docker, pas de modèles en local.
@@ -26,13 +28,11 @@ la certif sert surtout à passer le filtre des CV.
   Tontuma Bot : uniquement des documents administratifs publics.
 - Exécution (règle de l'utilisateur, 2026-12-08) :
   - Claude ne lance lui-même que des commandes de test ou de vérification (lire, chercher, vérifier un état).
-  - Toute commande liée à l'apprentissage, aux exercices ou aux projets (installer, créer, lancer, git commit/push…),
-    Claude la donne en expliquant à quoi elle sert, et l'utilisateur l'exécute lui-même dans le terminal de VS Code.
-  - Le projet est ouvert dans VS Code : on y code ensemble, Claude peut créer et modifier les fichiers directement.
-  - Depuis le 2026-12-09 : l'utilisateur lance ses commandes dans le terminal du panneau de l'app Claude (onglet ouvert
-    par Claude dans le projet), pour que Claude lise les sorties directement au lieu de les recevoir collées.
-  - Depuis le 2026-12-11 : Claude surveille ce terminal de lui-même, sans qu'on le lui demande (il lit la sortie
-    après chaque commande donnée et en début de chaque tour). Avant chaque expérience, l'utilisateur prédit le résultat.
+  - Toute commande liée à l'apprentissage, aux exercices ou aux projets (installer, lancer un script, git commit/push…),
+    Claude la donne en expliquant à quoi elle sert, et l'utilisateur l'exécute lui-même.
+  - Claude peut créer et modifier les fichiers directement (le projet est ouvert dans VS Code).
+  - L'utilisateur lance ses commandes dans le terminal du panneau de l'app Claude (onglet ouvert dans le projet) ;
+    Claude lit la sortie de lui-même après chaque commande donnée et en début de chaque tour.
 
 ## 3. Environnement (vérifié le 2026-12-08)
 | Outil    | Version                         |
@@ -44,13 +44,14 @@ la certif sert surtout à passer le filtre des CV.
 | VS Code  | 1.111 + extensions Python, Jupyter |
 Chemin du projet : C:\xampp\htdocs\MesProjets\ai-journey (dossier où l'utilisateur range tous ses projets).
 Repo GitHub : https://github.com/LamineOzilJr/ai-journey-skills
-Le lanceur `py` n'est pas installé : utiliser `python`.
+Le lanceur `py` n'est pas installé : utiliser `python`. Le venv s'active dans chaque nouveau terminal.
+n8n se lance avec `npx n8n` (http://localhost:5678) et stocke ses données dans C:\Users\Lamzo\.n8n (hors repo).
 
 ## 4. Architecture du repo
 ```
 ai-journey/
-├── context.claude     # ce fichier
-├── README.md          # présentation du projet (portfolio)
+├── context.claude     # ce fichier (avancement actuel)
+├── README.md          # présentation + programme complet de tous les modules
 ├── .gitignore
 ├── .env.example       # modèle des variables, sans valeurs (versionné)
 ├── .env               # vraies clés API (ignoré par Git)
@@ -76,54 +77,25 @@ ai-journey/
 - Validation : Pydantic. Configuration : python-dotenv.
 - RAG : numpy (from scratch), puis ChromaDB (local, léger).
 - API : FastAPI (Module 3).
-- Automatisation : n8n lancé avec `npx n8n` (sans Docker) -> http://localhost:5678
+- Automatisation : n8n lancé avec `npx n8n` (sans Docker).
 
-## 7. Feuille de route (~12 semaines à 25-30 h/semaine)
-| Quand          | Module                              | Livrables                                                        | Statut   |
-|----------------|-------------------------------------|------------------------------------------------------------------|----------|
-| Jours 1-2      | 0. Setup                            | Environnement prêt, repo GitHub, context.claude                  | terminé  |
-| Semaine 1      | 1. LLM via API                      | llm_client.py (Gemini/Groq), JSON validé, gestion des 429         | en cours |
-| Semaines 2-3   | 2. n8n + Projet 1                   | Agent de traitement des demandes + certificats n8n Academy       | à faire  |
-| Semaines 4-6   | 3. RAG + Projet 2 (Tontuma Bot)     | numpy -> ChromaDB -> API FastAPI déployée, avec évaluation        | à faire  |
-| Semaines 7-9   | 4. Agents + MCP + Projet 3          | Agent multi-outils avec serveur MCP + certificat Hugging Face    | à faire  |
-| Semaines 10-12 | 5. Certification                    | Microsoft Learn AI-103 + examens blancs, puis choix de l'examen  | à faire  |
+## 7. Avancement actuel (mis à jour le 2026-12-11)
+- Module 0 (Setup) : terminé.
+- **Module 1 (LLM via API), étape 5 : Erreurs et 429 (`01-llm-basics/llm_client.py`)** : prochaine étape, à donner.
+  Étapes 1 à 4 terminées (résultats dans 01-llm-basics/README.md). `llm_client.py` (étape 4) : `ask()` renvoie
+  une `LLMResponse` normalisée (raison d'arrêt stop/length/blocked/other, `is_complete`, réflexion comptée à part).
+- À retravailler : limite de la fenêtre de contexte et solutions (fenêtre glissante, résumé, RAG).
 
-Clés testées le 2026-12-09 (liste des modèles, HTTP 200) : GEMINI_API_KEY et GROQ_API_KEY OK.
-HF_TOKEN vide volontairement (Module 4). n8n stocke ses données dans C:\Users\Lamzo\.n8n (hors repo).
-Modèles disponibles utiles pour le Module 1 (quotas gratuits à vérifier) :
-- Gemini (appels testés le 2026-12-09, SDK google-genai 3.8.0) :
-  - OK : gemini-3.5-flash-lite (modèle par défaut du module), gemini-3.5-flash (avec réflexion).
-  - 404 : gemini-2.5-flash (listé mais fermé aux nouveaux comptes), alias gemini-flash-latest / gemini-flash-lite-latest.
-  - 503 passager (forte demande) : gemini-3.8-flash, gemini-3.1-flash-lite.
-  - Un modèle présent dans la liste n'est pas forcément utilisable : tester un vrai appel.
-  - Embeddings : gemini-embedding-001, gemini-embedding-2.
-- Groq : openai/gpt-oss-20b, openai/gpt-oss-120b, qwen/qwen3.8-27b.
-  Appels testés le 2026-12-09 (SDK groq 1.7.0) : gpt-oss-20b OK (avec réflexion), qwen3.8-27b OK (sans).
-  Attention : Groq compte la réflexion DANS completion_tokens, Gemini la compte À PART (thoughts_token_count).
+Notes techniques utiles pour le module en cours :
+- Clés testées le 2026-12-09 : GEMINI_API_KEY et GROQ_API_KEY OK. HF_TOKEN vide volontairement (Module 4).
+- Gemini (SDK google-genai 3.8.0) : gemini-3.5-flash-lite (modèle par défaut), gemini-3.5-flash (avec réflexion).
+  404 : gemini-2.5-flash et les alias *-latest. 503 passager : gemini-3.8-flash, gemini-3.1-flash-lite.
+  Un modèle présent dans la liste n'est pas forcément utilisable : tester un vrai appel.
+  Embeddings : gemini-embedding-001, gemini-embedding-2.
+- Groq (SDK groq 1.7.0) : openai/gpt-oss-20b (avec réflexion), qwen/qwen3.8-27b (sans), openai/gpt-oss-120b.
+- Groq compte la réflexion DANS completion_tokens, Gemini la compte À PART (thoughts_token_count).
+- Raison d'arrêt : `length` chez Groq = `MAX_TOKENS` chez Gemini.
 
-## 7bis. Certifications (état au 2026-12-08, à revérifier avant inscription)
-- Cible payante : AI-103 (Azure AI App and Agent Developer Associate, remplace l'AI-102 retirée le 30/06/2026).
-  Alternative AWS : AIP-C01 (Generative AI Developer – Professional, exigeante).
-- Bases rapides possibles : AI-901 (Microsoft) ou AIF-C01 (AWS).
-- Pour choisir Azure ou AWS : compter dans ~10 offres AI/LLM Engineer du marché visé lesquelles demandent l'un ou l'autre.
-- Détail de toutes les certifs étudiées : docs/00-cadrage.md, section 5.
-
-## 7ter. Questions ouvertes
+## 8. Questions ouvertes
 - Que fait SunuOps ? (pour savoir s'il peut servir d'API au Projet 3)
 - Branchement du Projet 1 sur Leave Workflow : à voir au Module 2.
-
-## 8. Journal des tâches validées
-- 2026-12-08 : plan et feuille de route validés par l'utilisateur. Discussion de départ enregistrée dans docs/00-cadrage.md.
-- 2026-12-08 : .venv recréé à l'emplacement définitif ; premier commit (4ab5efa) poussé sur main dans ai-journey-skills.
-- 2026-12-09 : comptes créés (Google AI Studio, Groq, Hugging Face, n8n Academy), .env rempli et clés testées,
-  n8n lancé avec `npx n8n` (healthz OK). MODULE 0 TERMINÉ.
-- 2026-12-09 : Module 1 démarré (plan en 7 étapes dans 01-llm-basics/README.md). Étape 1 (premier appel Gemini) faite :
-  gemini-2.5-flash refusé (404), modèle par défaut gemini-3.5-flash-lite ; questions d'entretien faites (2 réponses à compléter).
-- 2026-12-09 : étape 2 (même appel avec Groq, format messages) codée par l'utilisateur, relue puis corrigée
-  (prompt système, tokens de réflexion protégés contre None, réponse visible = sortie - réflexion).
-- 2026-12-11 : étape 3 (03_parametres.py, 5 expériences avec Groq gpt-oss-20b) terminée, résultats dans
-  01-llm-basics/README.md : temperature, max tokens (limite 40 -> réponse vide, finish_reason `length`
-  = `MAX_TOKENS` chez Gemini), prompt système, few-shot (refait avec 3 demandes : les exemples pèsent plus que
-  la consigne mais ne garantissent pas le format -> liste fermée validée à l'étape 6), historique.
-  Questions d'entretien faites ; à retravailler : détecter une réponse vide via finish_reason, limite de la
-  fenêtre de contexte et solutions (fenêtre glissante, résumé, RAG). Prochaine étape : 4 (llm_client.py).

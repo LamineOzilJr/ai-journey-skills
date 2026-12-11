@@ -10,7 +10,7 @@ Objectif : appeler un LLM depuis Python de façon fiable, avec deux fournisseurs
 | 1 | Premier appel Gemini          | `01_premier_appel.py`       | requête HTTP, tokens, réflexion (thinking), raison d'arrêt    | terminé  |
 | 2 | Même appel avec Groq          | `02_premier_appel_groq.py`  | format `messages` (system / user / assistant), API type OpenAI | terminé  |
 | 3 | Paramètres et prompts         | `03_parametres.py`          | temperature, max tokens, prompt système, few-shot, historique | terminé  |
-| 4 | Client unique                 | `llm_client.py`             | abstraction : changer de fournisseur = 1 ligne                | à faire  |
+| 4 | Client unique                 | `llm_client.py`             | abstraction : changer de fournisseur = 1 ligne                | terminé  |
 | 5 | Erreurs et 429                | `llm_client.py`             | retry, backoff exponentiel, erreurs à ne pas réessayer         | à faire  |
 | 6 | JSON structuré                | `06_json_structure.py`      | Pydantic, schéma de sortie, validation, nouvelle tentative    | à faire  |
 | 7 | Mini-projet : tri de demandes | `trier_demande.py` + tests  | classer et extraire (préparation du Projet 1), tests unitaires | à faire  |
@@ -90,3 +90,26 @@ python 01-llm-basics/01_premier_appel.py
   Au 1er appel, il affirmait pourtant « je garderai cette information en mémoire » : un LLM peut décrire avec
   assurance des capacités qu'il n'a pas. La mémoire d'un chatbot, c'est l'application qui renvoie tout
   l'historique à chaque appel : les tokens d'entrée grossissent à chaque tour (coût, limite de la fenêtre de contexte).
+
+### Étape 4 : client unique
+- `llm_client.py` cache les différences entre fournisseurs : place du prompt système, nom du rôle `assistant`
+  (`model` chez Gemini), nom de la limite de tokens, comptage de la réflexion, noms des raisons d'arrêt.
+  Le reste du projet appelle seulement `ask()` et reçoit toujours une `LLMResponse` avec les mêmes champs.
+- Structure : une classe abstraite `LLMProvider` (le contrat) ; `complete()` contient la partie commune
+  (validation, chronomètre), `_call()` la partie propre à chaque fournisseur. Ajouter un fournisseur =
+  une classe + une ligne dans `PROVIDERS` ; changer celui de tout le projet = la ligne `DEFAULT_PROVIDER`.
+- Même appel aux deux fournisseurs (mesuré le 2026-12-11, temperature 0, 2 phrases demandées) :
+
+  | Fournisseur / modèle            | Limite | Arrêt    | Complète | Entrée | Réponse | Réflexion | Total | Durée  |
+  |---------------------------------|-------:|----------|----------|-------:|--------:|----------:|------:|-------:|
+  | gemini / gemini-3.5-flash-lite  | aucune | `stop`   | oui      | 27     | 51      | 0         | 78    | 4,5 s  |
+  | groq / openai/gpt-oss-20b       | aucune | `stop`   | oui      | 98     | 50      | 180       | 328   | 0,9 s  |
+  | gemini / gemini-3.5-flash-lite  | 40     | `length` | non      | 27     | 36      | 0         | 63    | 7,0 s  |
+  | groq / openai/gpt-oss-20b       | 40     | `length` | non      | 98     | 2       | 38        | 138   | 0,7 s  |
+
+- Grâce à la normalisation, les chiffres se comparent enfin : réponse visible presque identique (51 / 50),
+  mais Groq paie environ 70 tokens d'entrée cachés (gabarit de `gpt-oss`) et 180 de réflexion.
+- Avec 40 tokens, les deux sont détectés de la même façon (`length`, `is_complete` faux), avec le même code.
+  Gemini renvoie un texte coupé en pleine phrase, Groq une réponse vide (la réflexion a mangé le budget).
+  Les compteurs ne tombent pas pile sur la limite (36 chez Gemini, 2 tokens « visibles » mais aucun texte
+  chez Groq) : pour savoir si une réponse est utilisable, on se fie à la raison d'arrêt, pas aux compteurs.
