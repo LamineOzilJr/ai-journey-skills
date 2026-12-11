@@ -36,8 +36,8 @@ Environ 12 semaines à 25-30 h par semaine.
 | #  | Module                                   | Quand          | Livrables                                                       | Statut   |
 |----|------------------------------------------|----------------|-----------------------------------------------------------------|----------|
 | 00 | Setup                                    | Jours 1-2      | Environnement, comptes et clés API, repo GitHub                 | terminé  |
-| 01 | LLM via API                              | Semaine 1      | `llm_client.py` (Gemini et Groq), JSON validé, gestion des 429  | en cours |
-| 02 | n8n + Projet 1                           | Semaines 2-3   | Agent de traitement des demandes + certificats n8n Academy      | à faire  |
+| 01 | LLM via API                              | Semaine 1      | `llm_client.py` (Gemini et Groq), JSON validé, gestion des 429  | terminé  |
+| 02 | n8n + Projet 1                           | Semaines 2-3   | Agent de traitement des demandes + certificats n8n Academy      | en cours |
 | 03 | RAG + Projet 2 (Tontuma Bot)             | Semaines 4-6   | RAG from scratch → ChromaDB → API FastAPI déployée et évaluée   | à faire  |
 | 04 | Agents + MCP + Projet 3                  | Semaines 7-9   | Agent multi-outils avec serveur MCP + certificat Hugging Face   | à faire  |
 | 05 | Certification                            | Semaines 10-12 | Préparation AI-103 (ou AWS), examens blancs, passage de l'examen | à faire  |
@@ -63,9 +63,9 @@ interchangeables, des sorties JSON validées et une bonne gestion des erreurs.
 | 2 | Même appel avec Groq          | `02_premier_appel_groq.py`  | format `messages` (system / user / assistant), API type OpenAI |
 | 3 | Paramètres et prompts         | `03_parametres.py`          | temperature, max tokens, prompt système, few-shot, historique  |
 | 4 | Client unique                 | `llm_client.py`             | abstraction : changer de fournisseur = 1 ligne, chiffres normalisés |
-| 5 | Erreurs et 429                | `llm_client.py`             | retry, backoff exponentiel, erreurs à ne pas réessayer          |
-| 6 | JSON structuré                | `06_json_structure.py`      | Pydantic, schéma de sortie, validation, nouvelle tentative     |
-| 7 | Mini-projet : tri de demandes | `trier_demande.py` + tests  | classer et extraire (préparation du Projet 1), tests avec pytest |
+| 5 | Erreurs et 429                | `llm_client.py` + `05_erreurs.py` | retry, backoff exponentiel, erreurs à ne pas réessayer   |
+| 6 | JSON structuré                | `llm_client.py` + `06_json_structure.py` | Pydantic, mode JSON natif, validation, correction par le modèle |
+| 7 | Mini-projet : tri de demandes | `trier_demande.py` + tests  | classer et extraire (préparation du Projet 1), tests pytest, jeu d'évaluation |
 
 ### Module 2 : n8n + Projet 1
 

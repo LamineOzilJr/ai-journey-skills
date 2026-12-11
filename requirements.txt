@@ -3,3 +3,4 @@ python-dotenv    # charge les clés API depuis le fichier .env
 pydantic         # valide le JSON renvoyé par le LLM
 google-genai     # SDK officiel Gemini
 groq             # SDK officiel Groq
+pytest           # tests unitaires (étape 7)

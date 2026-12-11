@@ -18,6 +18,8 @@ Le portfolio (repos propres, démos qui tournent, savoir expliquer ses choix) co
 - Méthode depuis le 2026-12-11, pour chaque étape : Claude donne l'étape complète (code écrit + explications)
   -> l'utilisateur lance et teste -> on corrige -> on passe à l'étape suivante.
   Les résultats et ce qui a été appris vont dans le README du module.
+  Si les tests sont bons, Claude note les résultats et donne aussitôt l'étape suivante complète, sans attendre ;
+  les commits et les push, l'utilisateur les fait lui-même (Claude ne les attend pas et ne les vérifie pas).
 - Chaque projet : specs -> code -> tests -> déploiement -> README portfolio, avec son propre context.claude.
 
 ## 2. Contraintes
@@ -81,12 +83,20 @@ ai-journey/
 
 ## 7. Avancement actuel (mis à jour le 2026-12-11)
 - Module 0 (Setup) : terminé.
-- **Module 1 (LLM via API), étape 5 : Erreurs et 429 (`01-llm-basics/llm_client.py`)** : prochaine étape, à donner.
-  Étapes 1 à 4 terminées (résultats dans 01-llm-basics/README.md). `llm_client.py` (étape 4) : `ask()` renvoie
-  une `LLMResponse` normalisée (raison d'arrêt stop/length/blocked/other, `is_complete`, réflexion comptée à part).
+- Module 1 (LLM via API) : terminé le 2026-12-11 (bilan dans 01-llm-basics/README.md).
+  Évaluation finale du tri de demandes (13 messages) : 100 % sur tous les champs chez Gemini et chez Groq.
+  Chez Groq, des appels vont jusqu'à la 3e tentative sur 4 (quota de tokens par minute) : espacer les appels
+  ou réduire les tokens si le volume augmente (Projet 1).
+- **Module 2 (n8n + Projet 1), étape 1 : premiers pas** : workflow donné (`02-n8n/01_premiers_pas.json`,
+  à importer dans n8n), à tester. README du module : 02-n8n/README.md. n8n 1.123 (cache npx) ; n8n se lance
+  dans l'onglet de terminal « n8n » de l'app. Claude ne voit pas l'interface de n8n : l'utilisateur rapporte
+  ce qu'il observe (ou on exporte le workflow).
+- Acquis réutilisables : `01-llm-basics/llm_client.py` (`ask()` -> `LLMResponse` normalisée ; erreurs
+  `RetryableError` / `NonRetryableError` avec 4 tentatives et backoff ; `ask_json(prompt, Schema)` -> objet Pydantic
+  validé avec correction) et `01-llm-basics/trier_demande.py` (catégories, urgence, dates, routage, 25 tests).
 - À retravailler : limite de la fenêtre de contexte et solutions (fenêtre glissante, résumé, RAG).
 
-Notes techniques utiles pour le module en cours :
+Notes techniques (LLM gratuits) :
 - Clés testées le 2026-12-09 : GEMINI_API_KEY et GROQ_API_KEY OK. HF_TOKEN vide volontairement (Module 4).
 - Gemini (SDK google-genai 3.8.0) : gemini-3.5-flash-lite (modèle par défaut), gemini-3.5-flash (avec réflexion).
   404 : gemini-2.5-flash et les alias *-latest. 503 passager : gemini-3.8-flash, gemini-3.1-flash-lite.
@@ -95,6 +105,9 @@ Notes techniques utiles pour le module en cours :
 - Groq (SDK groq 1.7.0) : openai/gpt-oss-20b (avec réflexion), qwen/qwen3.8-27b (sans), openai/gpt-oss-120b.
 - Groq compte la réflexion DANS completion_tokens, Gemini la compte À PART (thoughts_token_count).
 - Raison d'arrêt : `length` chez Groq = `MAX_TOKENS` chez Gemini.
+- Quota gratuit mesuré : gemini-3.5-flash-lite = 15 requêtes/min (le 429 donne le délai à attendre).
+- Quota gratuit mesuré : Groq openai/gpt-oss-20b = 8 000 tokens/min (un tri de demande coûte 1 100 à 1 750 tokens).
+- Clé invalide : HTTP 400 chez Gemini, 401 chez Groq.
 
 ## 8. Questions ouvertes
 - Que fait SunuOps ? (pour savoir s'il peut servir d'API au Projet 3)

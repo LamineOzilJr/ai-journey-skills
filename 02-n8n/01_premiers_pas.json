@@ -1,0 +1,190 @@
+{
+  "name": "Module 2 - 01 Premiers pas",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Étape 1 : premiers pas\n**1. Les items.** Un nœud reçoit une liste d'items et en renvoie une. Le chiffre sur chaque flèche = le nombre d'items qui passent.\n**2. Le JSON entre nœuds.** Clique sur un nœud après l'exécution : vues *Schema*, *Table* et *JSON* de son entrée et de sa sortie.\n**3. Les expressions.** Dans « Ajouter des champs », chaque valeur en `{{ }}` est du JavaScript calculé **pour chaque item** (`$json` = l'item en cours).\n\nLance avec **Execute workflow**, puis ouvre les nœuds un par un, de gauche à droite.",
+        "height": 300,
+        "width": 980,
+        "color": 7
+      },
+      "id": "5c376f0a-1a44-4a1d-b3a1-01b63fdb3c26",
+      "name": "Note : l'étape",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2b781bf6-0188-4529-b020-603448f33c60",
+      "name": "Lancer",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Un nœud renvoie toujours une LISTE d'items. Chaque item est un objet { json: { ... } }.\n// Ici on fabrique 3 demandes fictives ; au Projet 1, elles viendront d'un formulaire ou d'un email.\nreturn [\n  { json: { id: 1, auteur: 'Awa', texte: 'Bonjour, je souhaite poser mes congés du 21 au 24 décembre.', recu_le: '2026-12-14T09:12:00' } },\n  { json: { id: 2, auteur: 'Moussa', texte: \"Mon salaire de novembre n'a toujours pas été versé.\", recu_le: '2026-12-14T10:47:00' } },\n  { json: { id: 3, auteur: 'Fatou', texte: 'À quelle heure ouvre la cantine le lundi ?', recu_le: '2026-12-15T08:05:00' } },\n];"
+      },
+      "id": "d60d0788-13fb-408d-80ac-5d4f12cc1cfe",
+      "name": "Demandes d'exemple",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9bd30dfb-a3fd-4fe2-90ec-7afed6804e8e",
+              "name": "titre",
+              "value": "=Demande n°{{ $json.id }} de {{ $json.auteur }}",
+              "type": "string"
+            },
+            {
+              "id": "19011702-a8ba-44b3-8a9e-0519d3d62ab1",
+              "name": "nb_caracteres",
+              "value": "={{ $json.texte.length }}",
+              "type": "number"
+            },
+            {
+              "id": "ffed5622-ccc8-4f1e-850f-69384335ee62",
+              "name": "nb_mots",
+              "value": "={{ $json.texte.split(' ').length }}",
+              "type": "number"
+            },
+            {
+              "id": "2c8b0e0a-c017-447a-ac9c-ea15a6c47bb8",
+              "name": "parle_de_conge",
+              "value": "={{ $json.texte.toLowerCase().includes('congé') }}",
+              "type": "boolean"
+            },
+            {
+              "id": "56e4ff29-7899-42b7-8a4b-f764fd79e4e7",
+              "name": "jour_reception",
+              "value": "={{ DateTime.fromISO($json.recu_le).setLocale('fr').toFormat('cccc d LLLL') }}",
+              "type": "string"
+            },
+            {
+              "id": "302b0fda-44e7-45a0-be6f-a5f40888eafa",
+              "name": "position",
+              "value": "={{ $itemIndex }}",
+              "type": "number"
+            },
+            {
+              "id": "d1073dea-0759-43b5-b666-f7334ce080ef",
+              "name": "traite_le",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6d236521-ff7d-4afc-8bbd-ceefc66d91d3",
+      "name": "Ajouter des champs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mode « Run Once for All Items » : le code voit TOUS les items d'un coup, avec $input.all().\n// Il en renvoie un seul : 3 items en entrée -> 1 item en sortie (c'est une agrégation).\nconst demandes = $input.all().map(item => item.json);\nconst plusLongue = demandes.reduce((a, b) => (b.nb_caracteres > a.nb_caracteres ? b : a));\n\nreturn [{\n  json: {\n    nb_demandes: demandes.length,\n    nb_parlent_de_conge: demandes.filter(d => d.parle_de_conge).length,\n    plus_longue: plusLongue.titre,\n    auteurs: demandes.map(d => d.auteur).join(', '),\n  },\n}];"
+      },
+      "id": "c438a887-861b-496f-84e5-f56134e8658c",
+      "name": "Résumé du lot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Expressions utilisées\n- `$json.texte` : un champ de l'item en cours\n- `$itemIndex` : sa position (commence à 0)\n- `$now`, `DateTime` : dates (bibliothèque Luxon)\n- `Demande n°{{ $json.id }}` : texte + expression",
+        "height": 200,
+        "width": 300,
+        "color": 5
+      },
+      "id": "7d1841a2-b2db-480e-af76-eda41b23639a",
+      "name": "Note : expressions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        360,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Code : deux modes\n- **Run Once for All Items** (ici) : voit tous les items, peut en renvoyer moins (résumé) ou plus.\n- **Run Once for Each Item** : le code tourne une fois par item, comme une expression.",
+        "height": 200,
+        "width": 300,
+        "color": 5
+      },
+      "id": "04bac463-476b-4d7b-a067-fb51e2af67c1",
+      "name": "Note : code",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Lancer": {
+      "main": [
+        [
+          {
+            "node": "Demandes d'exemple",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demandes d'exemple": {
+      "main": [
+        [
+          {
+            "node": "Ajouter des champs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajouter des champs": {
+      "main": [
+        [
+          {
+            "node": "Résumé du lot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
