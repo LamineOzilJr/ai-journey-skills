@@ -120,6 +120,17 @@ gh codespace stop
 
 Les workflows de l'étape 1 n'utilisent aucun nœud supprimé : ils s'importent tels quels dans n8n 3.
 
+## Incident du 2026-12-14 : le Codespace démarre sous Alpine
+
+Symptôme : `gh codespace ssh` affiche `Welcome to Alpine!` au lieu de notre Linux Python. Quand la construction
+de `.devcontainer` échoue, GitHub démarre un **conteneur de secours** (Alpine) pour qu'on puisse réparer.
+La cause est dans `/workspaces/.codespaces/.persistedshare/creation.log` :
+`The 'moby' option is not supported on debian 'trixie'`. L'image `python:3.12` est passée à Debian 13
+(« trixie »), où le module Docker ne peut plus installer Moby, son choix par défaut.
+Correctif : `"moby": false` dans `devcontainer.json` (Docker officiel à la place), puis recréer le Codespace.
+À retenir : une image sans version précise (`python:3.12`) peut changer de système sous nos pieds, comme
+`npx n8n` sans version le 2026-12-12.
+
 ## Historique : n8n sur le PC (du 2026-12-09 au 2026-12-12)
 
 n8n tournait sur le PC par `npx n8n` sous Node, puis tout a été supprimé pour libérer le disque.

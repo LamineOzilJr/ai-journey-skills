@@ -8,7 +8,9 @@
 
   "features": {
     // Docker dans le Codespace : n8n 3 n'est distribué qu'en image Docker.
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    // "moby": false = Docker officiel (Docker CE) : l'image Python est sur Debian 13 « trixie »,
+    // qui n'a plus les paquets Moby installés par défaut (échec de création du 2026-12-14).
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false },
     // Serveur SSH : permet `gh codespace ssh` depuis le terminal du PC.
     "ghcr.io/devcontainers/features/sshd:1": {}
   },

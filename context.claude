@@ -126,6 +126,11 @@ PATH : `python` lance 3.15, qui n'a pas les paquets de SunuOps).
   `gh auth refresh -h github.com -s codespace`, `gh codespace create ... -m basicLinux32gb`, puis à chaque séance
   `gh codespace ssh` + `bash 02-n8n/lancer-n8n.sh` (onglet 1) et `gh codespace ports forward 5678:5678` (onglet 2).
   n8n repart de zéro : recréer le compte propriétaire, réimporter `01_premiers_pas.json` si besoin.
+  État le 2026-12-14 : gh reconnecté dans l'onglet de l'app (`gh auth login -w -s codespace` ; l'onglet ne voyait
+  pas la connexion de gh vue par le shell de Claude). Codespace `sturdy-giggle-57rxjx679j72q96` créé mais démarré
+  en conteneur de secours Alpine : docker-in-docker a échoué (option moby non supportée sur Debian trixie).
+  Corrigé par `"moby": false` dans devcontainer.json ; à pousser, puis supprimer et recréer le Codespace.
+  Le sélecteur interactif de `gh codespace ssh` a planté une fois (deadlock de gh) : passer `-c <nom>`.
   Claude ne voit pas l'interface de n8n : l'utilisateur rapporte ce qu'il observe (ou on exporte le workflow).
   La réponse du Webhook s'affiche dans le terminal du PC : Claude la lit.
   En attente depuis le 2026-12-12 : une explication simple de l'utilité réelle du test de l'étape 1 (image de la
