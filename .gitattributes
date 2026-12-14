@@ -1,0 +1,2 @@
+# Les scripts shell tournent sous Linux (Codespace) : fins de ligne LF, même si on les modifie sous Windows.
+*.sh text eol=lf

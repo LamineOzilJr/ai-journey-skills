@@ -1,0 +1,30 @@
+// Environnement de travail du cours dans GitHub Codespaces : tout tourne sur une machine du cloud,
+// rien ne s'installe sur le PC. Détails : README.md, section « Environnement ».
+{
+  "name": "ai-journey",
+
+  // Linux avec Python 3.12 (la version des scripts du Module 1).
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+
+  "features": {
+    // Docker dans le Codespace : n8n 3 n'est distribué qu'en image Docker.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    // Serveur SSH : permet `gh codespace ssh` depuis le terminal du PC.
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+
+  // Le port de n8n, avec un nom lisible dans la liste des ports.
+  "forwardPorts": [5678],
+  "portsAttributes": {
+    "5678": { "label": "n8n", "onAutoForward": "silent" }
+  },
+
+  // Une seule fois, à la création du Codespace : les dépendances Python du cours.
+  "postCreateCommand": "pip install -r requirements.txt",
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-toolsai.jupyter"]
+    }
+  }
+}

@@ -3,23 +3,34 @@
 Mon parcours pour maîtriser l'IA appliquée : LLM, RAG, agents et automatisation avec n8n.
 Objectif : un poste d'AI / LLM Engineer, avec 3 projets portfolio de bout en bout et une certification cloud.
 
-## Installation (Windows / PowerShell)
+## Environnement : tout dans le cloud, rien sur le PC
+
+Depuis le 2026-12-14, rien du cours ne s'installe sur le PC (disque presque plein). Le code s'exécute dans un
+**GitHub Codespace** : une machine Linux gratuite (2 cœurs, 8 Go de RAM) créée à partir de ce dépôt, avec
+Python 3.12, Docker et les dépendances de `requirements.txt` (configuration : [`.devcontainer/`](.devcontainer/)).
+Le PC garde seulement le dépôt (des fichiers texte), le navigateur et `gh` (GitHub CLI).
 
 ```powershell
-git clone https://github.com/LamineOzilJr/ai-journey-skills.git
-cd ai-journey-skills
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env   # puis remplir les clés API dans .env
+gh auth refresh -h github.com -s codespace                                         # une fois : droit de gérer les Codespaces
+gh codespace create -R LamineOzilJr/ai-journey-skills -b main -m basicLinux32gb    # une fois : créer la machine
+gh codespace ssh                                                                   # à chaque séance : s'y connecter
+gh codespace stop                                                                  # en fin de séance : l'arrêter
 ```
+
+- Quota gratuit : 60 heures par mois sur 2 cœurs, 15 Go-mois de stockage ; sans moyen de paiement, GitHub
+  bloque au lieu de facturer. Toujours arrêter le Codespace en fin de séance.
+- n8n : lancement et tunnel vers `http://localhost:5678` dans [02-n8n/README.md](02-n8n/README.md).
+- Clés API pour Python (Modules 3 et 4) : en **secrets Codespaces** (github.com → Settings → Codespaces →
+  Secrets, accès limité à ce dépôt : `GEMINI_API_KEY`, `GROQ_API_KEY`). Le Codespace les reçoit en variables
+  d'environnement, que `llm_client.py` lit déjà (`os.getenv`). Le fichier `.env` n'est jamais envoyé sur GitHub.
 
 ## Stack
 
-Python 3.12 · Gemini API · Groq · Pydantic · n8n · numpy · ChromaDB · FastAPI · MCP
+Python 3.12 · Gemini API · Groq · Pydantic · n8n 3 (Docker) · numpy · ChromaDB · FastAPI · MCP
 
-Contraintes du parcours : PC Windows i5 avec 8 Go de RAM, donc pas de Docker ni de modèle en local ;
-100 % gratuit (offres gratuites de Gemini et Groq) ; aucune donnée personnelle envoyée aux API gratuites.
+Contraintes du parcours : PC Windows i5 avec 8 Go de RAM et peu d'espace disque, donc **aucune installation
+locale** (tout tourne dans un Codespace) et aucun modèle exécuté en local ; 100 % gratuit (offres gratuites de
+Gemini, Groq et GitHub Codespaces) ; aucune donnée personnelle envoyée aux API gratuites.
 
 ## Méthode
 
@@ -46,10 +57,10 @@ Environ 12 semaines à 25-30 h par semaine.
 
 | # | Étape                 | Contenu                                                                        |
 |---|-----------------------|--------------------------------------------------------------------------------|
-| 1 | Outils                | Python 3.12, Node.js 22, Git, VS Code (extensions Python et Jupyter)           |
+| 1 | Outils                | Git, VS Code, GitHub CLI sur le PC ; Python 3.12 et Docker dans un GitHub Codespace (`.devcontainer/`) |
 | 2 | Projet                | Dossiers des modules, `git init`, environnement virtuel `.venv`, fichiers de base |
 | 3 | Comptes et clés       | Google AI Studio, Groq, Hugging Face, n8n Academy ; clés dans `.env`, testées   |
-| 4 | n8n                   | Lancement sans Docker avec `npx n8n`, interface sur http://localhost:5678       |
+| 4 | n8n                   | n8n 3.5.8 (image Docker figée) dans le Codespace, `bash 02-n8n/lancer-n8n.sh`, sur http://localhost:5678 par le tunnel `gh` |
 | 5 | GitHub                | Premier commit et push sur le dépôt                                             |
 
 ### Module 1 : LLM via API

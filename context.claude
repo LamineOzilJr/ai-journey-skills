@@ -23,7 +23,10 @@ Le portfolio (repos propres, démos qui tournent, savoir expliquer ses choix) co
 - Chaque projet : specs -> code -> tests -> déploiement -> README portfolio, avec son propre context.claude.
 
 ## 2. Contraintes
-- Machine : Windows, Intel i5, 8 Go de RAM -> pas de Docker, pas de modèles en local.
+- Machine : Windows, Intel i5-7200U, 8 Go de RAM, disque C presque plein (17,7 Go libres le 2026-12-14).
+- **Aucune installation sur le PC (règle de l'utilisateur, 2026-12-14)** : ni n8n, ni Node/fnm, ni venv, ni
+  paquets Python, ni modèles locaux. Tout ce qui s'exécute pour le cours tourne dans un GitHub Codespace
+  (`.devcontainer/devcontainer.json`). Le PC garde le dépôt (fichiers texte), le navigateur, Git, VS Code et `gh`.
 - Budget : 100 % gratuit tant que possible (offres gratuites Gemini et Groq).
 - Données : jamais de données personnelles ou confidentielles envoyées aux API gratuites
   (l'offre gratuite Gemini peut servir à Google ; limite de 5 à 15 requêtes/min selon le modèle).
@@ -35,19 +38,26 @@ Le portfolio (repos propres, démos qui tournent, savoir expliquer ses choix) co
   - Claude peut créer et modifier les fichiers directement (le projet est ouvert dans VS Code).
   - L'utilisateur lance ses commandes dans le terminal du panneau de l'app Claude (onglet ouvert dans le projet) ;
     Claude lit la sortie de lui-même après chaque commande donnée et en début de chaque tour.
+    Les commandes Linux passent par `gh codespace ssh` dans ces onglets : Claude les lit de la même façon.
 
-## 3. Environnement (vérifié le 2026-12-08)
-| Outil    | Version                         |
-|----------|---------------------------------|
-| Python   | 3.12.2 (venv : .venv)           |
-| Node.js  | 22.20.0                         |
-| npm      | 10.9.3                          |
-| Git      | 2.45.2                          |
-| VS Code  | 1.111 + extensions Python, Jupyter |
-Chemin du projet : C:\xampp\htdocs\MesProjets\ai-journey (dossier où l'utilisateur range tous ses projets).
+## 3. Environnement (vérifié le 2026-12-14 ; c'est toujours le même PC, pas de changement de PC)
+PC (n'exécute rien du cours) :
+| Outil      | Version / état                  |
+|------------|---------------------------------|
+| gh (GitHub CLI) | connecté au compte LamineOzilJr ; scope `codespace` à ajouter (`gh auth refresh -s codespace`) |
+| Git        | 2.45.2 (core.autocrlf=true ; `.gitattributes` force LF sur les `.sh`) |
+| VS Code    | 1.111                           |
+| ssh        | OpenSSH de Windows (pour `gh codespace ssh`) |
+| Python     | 3.15.3 (C:\Python315, installé le 2026-12-12, en tête du PATH) et 3.12 (C:\Python312, autres projets) : ne servent plus au cours |
+| Node.js    | 26.15.0 (autres projets) : ne sert plus au cours |
+Codespace (créé depuis GitHub, machine basicLinux32gb : 2 cœurs, 8 Go) : image `mcr.microsoft.com/devcontainers/python:3.12`,
+Docker (docker-in-docker), sshd, `pip install -r requirements.txt` à la création. Dépôt dans /workspaces/ai-journey-skills.
+Quota gratuit : 120 heures-cœur (60 h sur 2 cœurs) et 15 Go-mois par mois ; veille après 30 min sans activité ;
+supprimé après 30 jours d'inactivité (avec `.n8n-data/`). Clés API Python : secrets Codespaces (pas de `.env` là-bas).
+Chemin du projet sur le PC : C:\xampp\htdocs\MesProjets\ai-journey (dossier où l'utilisateur range tous ses projets).
 Repo GitHub : https://github.com/LamineOzilJr/ai-journey-skills
-Le lanceur `py` n'est pas installé : utiliser `python`. Le venv s'active dans chaque nouveau terminal.
-n8n se lance avec `npx n8n` (http://localhost:5678) et stocke ses données dans C:\Users\Lamzo\.n8n (hors repo).
+n8n : `bash 02-n8n/lancer-n8n.sh` dans le Codespace (image `n8nio/n8n:3.5.8` figée, fuseau Africa/Dakar, données
+dans `.n8n-data/` ignoré par Git), puis `gh codespace ports forward 5678:5678` sur le PC -> http://localhost:5678.
 
 ## 4. Architecture du repo
 ```
@@ -55,6 +65,8 @@ ai-journey/
 ├── context.claude     # ce fichier (avancement actuel)
 ├── README.md          # présentation + programme complet de tous les modules
 ├── .gitignore
+├── .gitattributes     # fins de ligne LF pour les scripts .sh
+├── .devcontainer/     # configuration du Codespace (Python 3.12, Docker, sshd)
 ├── .env.example       # modèle des variables, sans valeurs (versionné)
 ├── .env               # vraies clés API (ignoré par Git)
 ├── requirements.txt   # dépendances Python, ajoutées module par module
@@ -79,18 +91,45 @@ ai-journey/
 - Validation : Pydantic. Configuration : python-dotenv.
 - RAG : numpy (from scratch), puis ChromaDB (local, léger).
 - API : FastAPI (Module 3).
-- Automatisation : n8n lancé avec `npx n8n` (sans Docker).
+- Automatisation : n8n 3.5.8 (canal stable au 2026-12-14), image Docker officielle dans le Codespace.
+  n8n 3 n'existe plus sur npm (Docker uniquement). Détails et nœuds supprimés en v3 : 02-n8n/README.md.
+- Exécution : GitHub Codespaces (gratuit). Écartés le 2026-12-14 : n8n Cloud (essai de 14 jours seulement),
+  Hugging Face Spaces (Docker réservé aux comptes PRO payants), Render (512 Mo de RAM, trop peu pour n8n).
 
-## 7. Avancement actuel (mis à jour le 2026-12-11)
+## 7. Avancement actuel (mis à jour le 2026-12-14)
+
+**Passage au cloud (2026-12-14).** Pas de changement de PC finalement : même PC, disque presque plein.
+L'utilisateur a demandé de tout faire sans installation locale. Vérifié le 2026-12-14 : plus rien du cours sur
+le PC (pas de n8n, fnm, Node 24, Ollama, LM Studio, cache Hugging Face, `.venv`) ; dernier reste supprimé :
+`~/.cache/n8n` (102 Mo, fichiers de l'interface n8n). `02-n8n/lancer-n8n.ps1` remplacé par `lancer-n8n.sh`.
+Supprimés aussi à sa demande le 2026-12-14 (« si aucune répercussion sur un projet récent ») : le cache npx
+(1,2 Go) et 80 paquets globaux de C:\Python312 (tensorflow, aider-chat, scikit-learn et leurs dépendances,
+1,7 Go). Gardés : l'interpréteur 3.12 (base du `.venv` de MesProjets/ai-engineering) et les paquets de
+SunuOps/docs/pub/source (cv2, numpy, scipy, soundfile ; edge_tts et PIL dans le site utilisateur Roaming).
+Restent 14 lanceurs .exe orphelins dans C:\Python312\Scripts (aider, openai, litellm…, ~1,5 Mo) : appartenant à
+l'administrateur, effaçables seulement en mode admin. Disque C : 17,7 -> 20,6 Go libres.
+Laissés : Docker Desktop (21 Go, installé en 2024), Python 3.15 (2026-12-12, origine non confirmée, en tête du
+PATH : `python` lance 3.15, qui n'a pas les paquets de SunuOps).
 - Module 0 (Setup) : terminé.
 - Module 1 (LLM via API) : terminé le 2026-12-11 (bilan dans 01-llm-basics/README.md).
   Évaluation finale du tri de demandes (13 messages) : 100 % sur tous les champs chez Gemini et chez Groq.
   Chez Groq, des appels vont jusqu'à la 3e tentative sur 4 (quota de tokens par minute) : espacer les appels
   ou réduire les tokens si le volume augmente (Projet 1).
-- **Module 2 (n8n + Projet 1), étape 1 : premiers pas** : workflow donné (`02-n8n/01_premiers_pas.json`,
-  à importer dans n8n), à tester. README du module : 02-n8n/README.md. n8n 1.123 (cache npx) ; n8n se lance
-  dans l'onglet de terminal « n8n » de l'app. Claude ne voit pas l'interface de n8n : l'utilisateur rapporte
-  ce qu'il observe (ou on exporte le workflow).
+- **Module 2 (n8n + Projet 1)** : étape 1 (premiers pas) faite le 2026-12-12 sur n8n 2.49.9, résultats conformes
+  (bilan dans 02-n8n/README.md). **En cours : étape 2 (déclencheurs et HTTP)**, livrée le 2026-12-14 :
+  `02-n8n/02_declencheurs.json` (4 déclencheurs -> format commun -> API date.nager.at des jours fériés du Sénégal)
+  et protocole de test + résultats attendus dans le README du module. Logique du nœud Code testée hors n8n avec la
+  vraie réponse de l'API (9 fériés, prochain : 2026-12-25) ; le workflow n'a pas encore tourné dans n8n 3.
+  Points à vérifier au premier test : paramètre `options.path` du Form Trigger 2.2 (sinon l'URL du formulaire
+  contient son webhookId au lieu de `demande`), boutons ▶ par déclencheur.
+  Avant ce test, mise en place à faire par l'utilisateur (README racine et 02-n8n/README.md) : push du dépôt,
+  `gh auth refresh -h github.com -s codespace`, `gh codespace create ... -m basicLinux32gb`, puis à chaque séance
+  `gh codespace ssh` + `bash 02-n8n/lancer-n8n.sh` (onglet 1) et `gh codespace ports forward 5678:5678` (onglet 2).
+  n8n repart de zéro : recréer le compte propriétaire, réimporter `01_premiers_pas.json` si besoin.
+  Claude ne voit pas l'interface de n8n : l'utilisateur rapporte ce qu'il observe (ou on exporte le workflow).
+  La réponse du Webhook s'affiche dans le terminal du PC : Claude la lit.
+  En attente depuis le 2026-12-12 : une explication simple de l'utilité réelle du test de l'étape 1 (image de la
+  chaîne de montage, lien avec le Projet 1) ; à redonner si l'utilisateur la redemande.
 - Acquis réutilisables : `01-llm-basics/llm_client.py` (`ask()` -> `LLMResponse` normalisée ; erreurs
   `RetryableError` / `NonRetryableError` avec 4 tentatives et backoff ; `ask_json(prompt, Schema)` -> objet Pydantic
   validé avec correction) et `01-llm-basics/trier_demande.py` (catégories, urgence, dates, routage, 25 tests).

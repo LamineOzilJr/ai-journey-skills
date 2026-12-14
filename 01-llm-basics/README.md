@@ -20,10 +20,11 @@ demandes RH testé (25 tests unitaires) et évalué : 13 messages, **100 % sur t
 
 ## Lancer
 
-Depuis la racine du projet, venv activé :
+Dans le Codespace (`gh codespace ssh`, puis `cd /workspaces/ai-journey-skills`), où les dépendances sont déjà
+installées et les clés API arrivent par les secrets Codespaces (voir le README racine). Les scripts ont été
+écrits et testés sur le PC avec un `.venv`, supprimé depuis le 2026-12-14 :
 
-```powershell
-pip install -r requirements.txt
+```bash
 pytest 01-llm-basics -v                                    # tests unitaires, sans appel API
 python 01-llm-basics/trier_demande.py "Je voudrais poser mes congés du 21 au 24 décembre."
 python 01-llm-basics/trier_demande.py --eval               # évaluation (Gemini)
