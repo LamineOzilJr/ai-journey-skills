@@ -131,6 +131,28 @@ Correctif : `"moby": false` dans `devcontainer.json` (Docker officiel à la plac
 À retenir : une image sans version précise (`python:3.12`) peut changer de système sous nos pieds, comme
 `npx n8n` sans version le 2026-12-12.
 
+## Incident du 2026-12-14 : « Problem submitting response » sur le formulaire
+
+Deux causes, l'une après l'autre :
+
+1. **Adresse de test qui n'écoute plus.** `/form-test/demande` n'accepte qu'un envoi, peu après le clic sur ▶
+   (environ 2 minutes). Après, n8n répond `The requested webhook "demande" is not registered`. Une page déjà
+   ouverte renvoie toujours à l'adresse d'où elle vient : un vieil onglet de test échoue même après Publish.
+2. **Envoi bloqué par le navigateur, même en production.** n8n 3 sert la page du formulaire avec l'en-tête
+   `Content-Security-Policy: sandbox` (sans `allow-same-origin`) : la page perd son origine et devient « null ».
+   Son envoi (`fetch` POST vers `http://localhost:5678/form/demande`) part donc d'une origine inconnue vers
+   l'ordinateur local, et le navigateur le bloque avant qu'il n'atteigne n8n : console
+   `POST ... net::ERR_BLOCKED_BY_CLIENT`, puis `TypeError: Failed to fetch`. Rien dans les logs de n8n.
+   Diagnostic : le même envoi fait avec `curl` (sans navigateur) répond `{"status":200}` et l'exécution est
+   conforme ; seul le navigateur bloque.
+   Correctif : `N8N_INSECURE_DISABLE_FORM_HTML_SANDBOX=true` dans `lancer-n8n.sh` (réglage prévu par n8n).
+   La page garde l'origine `http://localhost:5678` et l'envoi redevient une requête vers sa propre origine.
+
+Le compromis de sécurité : l'isolation protège n8n contre un formulaire piégé (du HTML qui lirait la session
+de l'éditeur, servie par la même origine). Ici, n8n n'est joignable que par notre tunnel et on écrit nous-mêmes
+nos formulaires : on peut s'en passer. Sur un n8n public (Projet 1 en ligne), on garde l'isolation : servi sur
+une adresse publique en HTTPS, le formulaire n'envoie plus vers `localhost` (à vérifier à ce moment-là).
+
 ## Historique : n8n sur le PC (du 2026-12-09 au 2026-12-12)
 
 n8n tournait sur le PC par `npx n8n` sous Node, puis tout a été supprimé pour libérer le disque.

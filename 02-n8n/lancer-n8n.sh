@@ -17,10 +17,14 @@ mkdir -p "$DONNEES"
 # -it : relié au terminal, Ctrl+C arrête n8n proprement.  --rm : le conteneur est jeté à l'arrêt (pas les données).
 # -p 5678:5678 : le port 5678 du Codespace mène au port 5678 du conteneur.
 # -v : le dossier des données du Codespace devient /home/node/.n8n dans le conteneur.
+# N8N_INSECURE_DISABLE_FORM_HTML_SANDBOX : n8n 3 isole les pages de formulaire (CSP « sandbox », origine « null ») ;
+#   le navigateur bloque alors leur envoi vers http://localhost (ERR_BLOCKED_BY_CLIENT). Acceptable ici : n8n n'est
+#   joignable que par notre tunnel et on écrit nous-mêmes les formulaires. À retirer sur un serveur public.
 docker run -it --rm --name n8n \
   -p 5678:5678 \
   -e GENERIC_TIMEZONE=Africa/Dakar \
   -e TZ=Africa/Dakar \
   -e N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true \
+  -e N8N_INSECURE_DISABLE_FORM_HTML_SANDBOX=true \
   -v "$DONNEES:/home/node/.n8n" \
   "n8nio/n8n:$N8N_VERSION"

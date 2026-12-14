@@ -129,7 +129,19 @@ PATH : `python` lance 3.15, qui n'a pas les paquets de SunuOps).
   État le 2026-12-14 : gh reconnecté dans l'onglet de l'app (`gh auth login -w -s codespace` ; l'onglet ne voyait
   pas la connexion de gh vue par le shell de Claude). Codespace `sturdy-giggle-57rxjx679j72q96` créé mais démarré
   en conteneur de secours Alpine : docker-in-docker a échoué (option moby non supportée sur Debian trixie).
-  Corrigé par `"moby": false` dans devcontainer.json ; à pousser, puis supprimer et recréer le Codespace.
+  Corrigé par `"moby": false` dans devcontainer.json, puis Codespace supprimé et recréé :
+  **`ubiquitous-potato-jp7qvq6pwp7c7p`**, vérifié le 2026-12-14 : Debian 13, Python 3.12.16, dépendances
+  installées, démon Docker 29.10.2 actif (2 CPU, 8 Go). n8n 3.5.8 lancé, tunnel OK, compte propriétaire créé,
+  workflow de l'étape 2 importé. Vérifié : `options.path` du Form Trigger 2.2 marche (`/form-test/demande` sert le
+  formulaire « Nouvelle demande »). Claude lit la base n8n en lecture seule par `gh codespace ssh -c <nom>` +
+  python3/sqlite3 (`.n8n-data/database.sqlite`, tables workflow_entity, execution_entity).
+  Formulaire « Problem submitting response » (2026-12-14) : 1) vieil onglet de test qui n'écoutait plus ;
+  2) en production, POST bloqué par le navigateur (`net::ERR_BLOCKED_BY_CLIENT`, reproduit dans le navigateur
+  intégré) car n8n 3 sert le formulaire avec CSP `sandbox` (origine « null »). Serveur OK : envoi par curl ->
+  exécution 1 conforme (9 fériés, prochain 2026-12-25). Correctif : `N8N_INSECURE_DISABLE_FORM_HTML_SANDBOX=true`
+  dans lancer-n8n.sh (à pousser, `git pull` + relance de n8n, puis retester dans le navigateur).
+  Logs sans gravité au démarrage : runner Python absent (on n'utilise que JS), mode « internal » des task runners
+  déprécié (n8n conseille un conteneur runner séparé : à voir à l'étape 6), `util._extend` déprécié.
   Le sélecteur interactif de `gh codespace ssh` a planté une fois (deadlock de gh) : passer `-c <nom>`.
   Claude ne voit pas l'interface de n8n : l'utilisateur rapporte ce qu'il observe (ou on exporte le workflow).
   La réponse du Webhook s'affiche dans le terminal du PC : Claude la lit.
